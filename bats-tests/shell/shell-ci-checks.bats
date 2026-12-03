@@ -125,18 +125,20 @@ self_test_caller() {
   fi
 }
 
-# This repository measures its own shell scripts, so its self-test job turns the
-# coverage job on. A dropped run-coverage line would leave that path unwatched
-# until a consumer met the defect instead.
+# This repository measures its own shell scripts on pushes. A pull request run
+# skips the job, because couimet/github-actions/shell-coverage@main does not
+# resolve until the action reaches main. A dropped run-coverage line would leave
+# the push path unwatched until a consumer met the defect instead.
 #
 # The two marker inputs are passed here so that GitHub resolves their names
 # against the called workflow on every run: an undeclared input fails the caller.
 # The BATS assertions above only prove the workflow holds the text.
-@test "ci.yml self-test caller -> enables the coverage job" {
+@test "ci.yml self-test caller -> enables the coverage job on push" {
   run self_test_caller
   [ "$status" -eq 0 ]
   [[ "$output" == *"uses: ./.github/workflows/shell-ci-checks.yml"* ]]
-  [[ "$output" == *"run-coverage: true"* ]]
+  [[ "$output" == *"run-coverage: "* ]]
+  [[ "$output" == *"github.event_name == 'push'"* ]]
   [[ "$output" == *"coverage-exclude-region: 'kcov-exclude-start:kcov-exclude-end'"* ]]
   [[ "$output" == *"coverage-exclude-line: 'kcov-exclude-line'"* ]]
 }
