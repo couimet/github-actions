@@ -1,5 +1,6 @@
 ci / format
 ci / lint
+ci / knip
 ci / markdownlint
 ci / build
 ci / test

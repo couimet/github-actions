@@ -208,6 +208,11 @@ jobs:
         with:
           working-directory: tests
 
+      - name: Test knip action
+        uses: ./knip
+        with:
+          working-directory: tests
+
       - name: Test build action
         uses: ./build
         with:
@@ -241,6 +246,10 @@ jobs:
         with:
           working-directory: tests
           guard-versions: false
+          # The knip step calls couimet/github-actions/knip@main, which cannot
+          # resolve until the action reaches main. Run it on push only; the
+          # first push after the merge validates the step.
+          knip: ${{ github.event_name == 'push' }}
 
       - name: Test validate-yaml action
         uses: ./validate-yaml
@@ -332,6 +341,11 @@ jobs:
       working-directory: tests
       guard-versions: true
       build-artifact-paths: ''
+      # The nested knip job calls couimet/github-actions/knip@main, which cannot
+      # resolve until the action reaches main. A pull request skips the job, as
+      # the shell-ci-checks self-test does for coverage; the first push after
+      # the merge validates the relay.
+      knip: ${{ github.event_name == 'push' }}
 
   self-test-shell-ci-checks:
     name: Self-test shell-ci-checks workflow
