@@ -52,7 +52,7 @@ FIXTURES="$PROJECT_ROOT/bats-tests/fixtures/required-checks"
   [ "$status" -eq 0 ]
   echo "$output" | grep -q "TypeScript Gate / format"
   echo "$output" | grep -q "TypeScript Gate / check-todos"
-  [ "$(printf '%s\n' "$output" | grep -c 'TypeScript Gate / ')" -eq 8 ]
+  [ "$(printf '%s\n' "$output" | grep -c 'TypeScript Gate / ')" -eq 9 ]
 }
 
 @test "PRINT_ONLY prints expected contexts sorted and unique without gh" {
@@ -66,8 +66,8 @@ FIXTURES="$PROJECT_ROOT/bats-tests/fixtures/required-checks"
   echo "$output" | grep -q "shell-ci-checks / shellcheck"
   # coverage is conditional on run-coverage, so requiring it would block merges
   ! echo "$output" | grep -q "shell-ci-checks / coverage"
-  # 8 typescript-ci-checks contexts + 2 shell-ci-checks contexts
-  [ "$(printf '%s\n' "$output" | grep -c ' / ')" -eq 10 ]
+  # 9 typescript-ci-checks contexts + 2 shell-ci-checks contexts
+  [ "$(printf '%s\n' "$output" | grep -c ' / ')" -eq 11 ]
 }
 
 @test "PRINT_ONLY discovers local ./ reusable-workflow callers" {
@@ -79,8 +79,8 @@ FIXTURES="$PROJECT_ROOT/bats-tests/fixtures/required-checks"
   echo "$output" | grep -q "ci / format"
   ! echo "$output" | grep -q "ci / auto-fix"
   echo "$output" | grep -q "shell-ci-checks / shellcheck"
-  # 8 typescript-ci-checks contexts + 2 shell-ci-checks contexts
-  [ "$(printf '%s\n' "$output" | grep -c ' / ')" -eq 10 ]
+  # 9 typescript-ci-checks contexts + 2 shell-ci-checks contexts
+  [ "$(printf '%s\n' "$output" | grep -c ' / ')" -eq 11 ]
 }
 
 @test "local reusable-workflow callers' branch-protection contexts are diffed" {
@@ -123,7 +123,7 @@ EOF
   echo "$output" | grep -q "TypeScript Gate / format"
   ! echo "$output" | grep -q "auto-fix"
   ! echo "$output" | grep -q "guard-versions"
-  [ "$(printf '%s\n' "$output" | grep -c 'TypeScript Gate / ')" -eq 7 ]
+  [ "$(printf '%s\n' "$output" | grep -c 'TypeScript Gate / ')" -eq 8 ]
 }
 
 @test "CALLER_JOBS override bypasses workflow scanning" {
@@ -136,7 +136,7 @@ EOF
   [ "$status" -eq 0 ]
   echo "$output" | grep -q "ci / format"
   ! echo "$output" | grep -q "ci / markdownlint"
-  [ "$(printf '%s\n' "$output" | grep -c 'ci / ')" -eq 7 ]
+  [ "$(printf '%s\n' "$output" | grep -c 'ci / ')" -eq 8 ]
 }
 
 @test "PRINT_ONLY with no caller jobs -> exit 0 with no output" {

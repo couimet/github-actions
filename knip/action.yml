@@ -1,0 +1,19 @@
+name: 'Run knip'
+description: 'Runs a dead-code check with knip. Defaults to pnpm knip.'
+inputs:
+  command:
+    description: 'Command to run for the dead-code check.'
+    required: false
+    default: 'pnpm knip'
+  working-directory:
+    description: 'Directory to run the command in.'
+    required: false
+    default: '.'
+
+runs:
+  using: composite
+  steps:
+    - name: Run knip
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: ${{ inputs.command }}

@@ -362,6 +362,27 @@ steps:
   - uses: couimet/github-actions/install-deps@main
 ```
 
+### `knip`
+
+Runs [knip](https://knip.dev/) to report dead code: unused files, unused exports, and unused dependencies. The default `pnpm knip` reads the `knip` script in the consuming project's `package.json`, so add knip as a devDependency and define the script (`"knip": "knip"`). `knip --fix` removes most findings. Knip is static analysis, so an import built from a template string can read as dead code; add an `ignore` entry in `knip.json` for that case.
+
+| Input               | Required | Default     | Description                             |
+| ------------------- | -------- | ----------- | --------------------------------------- |
+| `command`           | no       | `pnpm knip` | Command to run for the dead-code check. |
+| `working-directory` | no       | `.`         | Directory to run the command in.        |
+
+This action has no outputs; success or failure is reported through the step exit code.
+
+```yaml
+steps:
+  - uses: actions/checkout@v4
+    with:
+      persist-credentials: false
+  - uses: couimet/github-actions/setup-node-pnpm@main
+  - uses: couimet/github-actions/install-deps@main
+  - uses: couimet/github-actions/knip@main
+```
+
 ### `lint`
 
 Runs a lint command. Defaults to `pnpm lint`; override `command` for non-pnpm projects (e.g., `command: eslint . --max-warnings 0`). The step fails on any lint error.
@@ -673,6 +694,8 @@ The `coverage-comment` step posts a PR comment with Jest coverage summaries and 
 
 When `auto-fix-command` is set, an auto-fix step runs after format and lint when either fails and commits the fixes back to the branch; the step only runs when the format or lint step itself failed, so unrelated build, test, or setup failures never trigger it. The consuming job must check out the PR head ref with `persist-credentials: true` and grant `contents: write` in its `permissions:` block. The step only runs on same-repository `pull_request` events, so fork PRs are skipped.
 
+The `knip` step runs knip to report unused files, exports, and dependencies. The consuming project needs a `knip` script in its `package.json` (for example `"knip": "knip"`) and `knip` in its `devDependencies`; without the script the step fails. Set `knip: 'false'` to skip the step.
+
 | Input                      | Required | Default          | Description                                                                                                                                                                                                                                                                                                                                   |
 | -------------------------- | -------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `auto-fix-command`         | no       | (empty)          | Command to run for auto-fixing after format and lint (e.g., `pnpm format:fix && pnpm lint:fix`). When empty (the default), auto-fix is disabled; when set, runs an auto-fix step on same-repository `pull_request` events. Requires the PR head ref checked out with `persist-credentials: true` and `contents: write`; fork PRs are skipped. |
@@ -682,6 +705,8 @@ When `auto-fix-command` is set, an auto-fix step runs after format and lint when
 | `coverage-comment`         | no       | `true`           | Whether to post a coverage report as a PR comment after tests. Requires `pull-requests: write` on the job.                                                                                                                                                                                                                                    |
 | `format-command`           | no       | `pnpm format`    | Command to run for formatting.                                                                                                                                                                                                                                                                                                                |
 | `guard-versions`           | no       | `true`           | Whether to run `guard-versions` (block pre-release versions on main).                                                                                                                                                                                                                                                                         |
+| `knip`                     | no       | `true`           | Whether to run the knip dead-code check. Requires a `knip` script in `package.json`.                                                                                                                                                                                                                                                          |
+| `knip-command`             | no       | `pnpm knip`      | Command to run for the dead-code check.                                                                                                                                                                                                                                                                                                       |
 | `lint-command`             | no       | `pnpm lint`      | Command to run for linting.                                                                                                                                                                                                                                                                                                                   |
 | `node-version`             | no       | (reads `.nvmrc`) | Node.js version override. When empty, reads `.nvmrc` from the consuming repo.                                                                                                                                                                                                                                                                 |
 | `test-command`             | no       | `pnpm test`      | Command to run for testing.                                                                                                                                                                                                                                                                                                                   |
@@ -953,6 +978,8 @@ When `auto-fix-command` is set, an `auto-fix` job runs when format or lint fails
 | `coverage-comment`         | no       | `true`                      | Whether to post a coverage report as a PR comment after tests.                                                                                                                                                                  |
 | `format-command`           | no       | `pnpm format`               | Command to run for formatting.                                                                                                                                                                                                  |
 | `guard-versions`           | no       | `true`                      | Whether to run `guard-versions` (block pre-release versions on main).                                                                                                                                                           |
+| `knip`                     | no       | `true`                      | Whether to run the knip dead-code check. Requires a `knip` script in the project's `package.json`.                                                                                                                              |
+| `knip-command`             | no       | `pnpm knip`                 | Command to run for the dead-code check.                                                                                                                                                                                         |
 | `lint-command`             | no       | `pnpm lint`                 | Command to run for linting.                                                                                                                                                                                                     |
 | `node-version`             | no       | (reads `.nvmrc`)            | Node.js version override. When empty, reads `.nvmrc` from the consuming repo.                                                                                                                                                   |
 | `test-command`             | no       | `pnpm test`                 | Command to run for testing.                                                                                                                                                                                                     |
@@ -992,6 +1019,7 @@ Each job runs in parallel and appears as a separate status check named `{caller 
 ```text
 ci / format
 ci / lint
+ci / knip
 ci / markdownlint
 ci / build
 ci / test
@@ -1001,6 +1029,8 @@ ci / check-todos
 ```
 
 The `auto-fix` job also reports a check, but only on the fix run after a format or lint failure when `auto-fix-command` is set, so it is not a merge-gate context and is not listed above. Toggle off a job with its boolean input (e.g., `guard-versions: false`) and drop its required check too, or merges block again. Adopting this workflow is a branch-protection change: see [Branch protection and reusable workflows](#branch-protection-and-reusable-workflows). The `coverage-comment` step inside the test job only runs on `pull_request` events. Coverage is uploaded to Codecov by default; set `codecov-upload: false` to disable.
+
+The `knip` job runs knip to report unused files, exports, and dependencies. It needs the installed dependencies plus a `knip` script in the project's `package.json` (for example `"knip": "knip"`), with `knip` in `devDependencies`; without the script the job fails. The job runs by default, so add `ci / knip` to the default branch's required checks in the same change that adopts the workflow, and set `knip: false` to opt out.
 
 ## Development
 

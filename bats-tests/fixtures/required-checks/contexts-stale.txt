@@ -1,5 +1,6 @@
 ci / format
 ci / lint
+ci / knip
 ci / build
 ci / test
 ci / guard-versions

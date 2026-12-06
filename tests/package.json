@@ -7,7 +7,8 @@
     "format": "echo 'format ok'",
     "lint": "echo 'lint ok'",
     "build": "echo 'build ok'",
-    "test": "jest --coverage"
+    "test": "jest --coverage",
+    "knip": "echo 'knip ok'"
   },
   "devDependencies": {
     "jest": "30.0.0"

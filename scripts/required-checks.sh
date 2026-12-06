@@ -51,7 +51,7 @@ workflow_jobs() {
   case "$1" in
     ci-checks) echo "format lint build test" ;;
     shell-ci-checks) echo "shellcheck bats-test" ;;
-    typescript-ci-checks) echo "format lint markdownlint build test guard-versions check-no-prerelease-deps check-todos" ;;
+    typescript-ci-checks) echo "format lint knip markdownlint build test guard-versions check-no-prerelease-deps check-todos" ;;
     *) return 1 ;;
   esac
 }
@@ -60,7 +60,7 @@ workflow_jobs() {
 # includes the two conditional jobs above: they are still inner job ids, they are
 # just not required. Neither gains a "caller / job" suggestion, because a job that
 # reports conditionally has no unconditional replacement to point at.
-ALL_INNER_JOBS="format lint markdownlint build test guard-versions check-no-prerelease-deps check-todos auto-fix shellcheck bats-test coverage"
+ALL_INNER_JOBS="format lint knip markdownlint build test guard-versions check-no-prerelease-deps check-todos auto-fix shellcheck bats-test coverage"
 
 inner_in_all() {
   [[ " $ALL_INNER_JOBS " == *" $1 "* ]]

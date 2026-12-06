@@ -150,6 +150,7 @@
     <action name="format">Runs a format command (default `pnpm format`)</action>
     <action name="guard-versions">Blocks PRs from merging pre-release versions to main</action>
     <action name="install-deps">Restores the pnpm store from cache and runs `pnpm install --frozen-lockfile`</action>
+    <action name="knip">Runs a dead-code check with knip (unused files, exports, dependencies); default `pnpm knip`</action>
     <action name="lint">Runs a lint command (default `pnpm lint`)</action>
     <action name="markdownlint">Installs markdownlint-cli2 at a pinned version and lints or fixes Markdown files</action>
     <action name="prettier">Installs Prettier at a pinned version and checks or fixes formatting against the repo config</action>
